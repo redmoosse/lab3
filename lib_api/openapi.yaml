@@ -1,0 +1,282 @@
+openapi: 3.0.3
+info:
+  title: Library System API
+  description: RESTful API for managing a library catalog (books and authors).
+  version: 1.0.0
+  contact:
+    name: Maksym Pashchenko
+
+servers:
+  - url: https://api.library-example.com/v1
+    description: Production server
+
+tags:
+  - name: Authors
+    description: Operations with book authors
+  - name: Books
+    description: Operations with the library book catalog
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Enter your JWT token in the format `Bearer <token>`
+
+  schemas:
+    Author:
+      type: object
+      required:
+        - id
+        - fullName
+      properties:
+        id:
+          type: integer
+          example: 1
+        fullName:
+          type: string
+          example: Taras Shevchenko
+        birthYear:
+          type: integer
+          example: 1814
+        country:
+          type: string
+          example: Ukraine
+
+    AuthorInput:
+      type: object
+      required:
+        - fullName
+      properties:
+        fullName:
+          type: string
+          example: Lesya Ukrainka
+        birthYear:
+          type: integer
+          example: 1871
+        country:
+          type: string
+          example: Ukraine
+
+    Book:
+      type: object
+      required:
+        - id
+        - title
+        - isbn
+        - authorId
+        - available
+      properties:
+        id:
+          type: integer
+          example: 101
+        title:
+          type: string
+          example: Kobzar
+        isbn:
+          type: string
+          example: 978-966-03-7452-2
+        publishedYear:
+          type: integer
+          example: 1840
+        genre:
+          type: string
+          example: Poetry
+        authorId:
+          type: integer
+          example: 1
+        available:
+          type: boolean
+          example: true
+
+    BookInput:
+      type: object
+      required:
+        - title
+        - isbn
+        - authorId
+      properties:
+        title:
+          type: string
+          example: The Forest Song
+        isbn:
+          type: string
+          example: 978-617-585-120-3
+        publishedYear:
+          type: integer
+          example: 1911
+        genre:
+          type: string
+          example: Fairy Drama
+        authorId:
+          type: integer
+          example: 2
+        available:
+          type: boolean
+          default: true
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 404
+        message:
+          type: string
+          example: Entity not found
+
+paths:
+  /authors:
+    get:
+      tags: [Authors]
+      summary: Get a list of all authors
+      operationId: getAuthors
+      parameters:
+        - name: country
+          in: query
+          description: Filter authors by country
+          schema:
+            type: string
+            example: Ukraine
+        - name: limit
+          in: query
+          description: Maximum number of records to return
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of authors retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Author'
+    post:
+      tags: [Authors]
+      summary: Add a new author
+      operationId: createAuthor
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorInput'
+      responses:
+        '201':
+          description: Author created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Author'
+        '400':
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized request
+
+  /authors/{authorId}:
+    parameters:
+      - name: authorId
+        in: path
+        required: true
+        description: Unique identifier of the author
+        schema:
+          type: integer
+          example: 1
+    get:
+      tags: [Authors]
+      summary: Get author details by ID
+      operationId: getAuthorById
+      responses:
+        '200':
+          description: Author details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Author'
+        '404':
+          description: Author not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags: [Authors]
+      summary: Update author details
+      operationId: updateAuthor
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorInput'
+      responses:
+        '200':
+          description: Author updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Author'
+        '400':
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized request
+        '404':
+          description: Author not found
+    delete:
+      tags: [Authors]
+      summary: Delete an author
+      operationId: deleteAuthor
+      security:
+        - BearerAuth: []
+      responses:
+        '204':
+          description: Author deleted successfully
+        '401':
+          description: Unauthorized request
+        '404':
+          description: Author not found
+
+  /books:
+    get:
+      tags: [Books]
+      summary: Get a list of books
+      operationId: getBooks
+      parameters:
+        - name: authorId
+          in: query
+          description: Filter books by author ID
+          schema:
+            type: integer
+        - name: genre
+          in: query
+          description: Filter books by genre
+          schema:
+            type: string
+        - name: available
+          in: query
+          description: Return only books available for borrowing
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: List of books retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:

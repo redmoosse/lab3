@@ -1,0 +1,33 @@
+---
+title: Installation
+---
+
+# SDK Installation
+
+The client SDK for **Library System API** was generated from `openapi.yaml` using Swagger Studio (`typescript-fetch` generator).
+
+## Clone from GitHub
+
+```bash
+git clone https://github.com/username/library-api-sdk.git
+cd library-api-sdk/sdk
+npm install
+npm run build
+```
+
+## Usage Example
+
+```typescript
+import { Configuration, AuthorsApi, BooksApi } from "./sdk";
+
+const config = new Configuration({
+  basePath: "https://api.library-example.com/v1",
+  accessToken: "YOUR_JWT_TOKEN",
+});
+
+const authorsApi = new AuthorsApi(config);
+const booksApi = new BooksApi(config);
+
+const books = await booksApi.getBooks();
+console.log(books);
+```

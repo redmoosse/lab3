@@ -1,0 +1,19 @@
+**`pages/authorization.mdx`**
+```mdx
+---
+title: Authorization
+---
+
+# Authorization
+
+According to the OpenAPI specification (`components.securitySchemes.BearerAuth`), the API uses **HTTP Bearer (JWT)** authentication.
+
+## Access Rules
+
+- **Public endpoints (`GET /authors`, `GET /books`):** accessible without an authorization token.
+- **Protected endpoints (`POST`, `PUT`, `DELETE`):** require a valid JWT token in the `Authorization` header.
+
+## Request Header Format
+
+```http
+Authorization: Bearer <your_jwt_token>
