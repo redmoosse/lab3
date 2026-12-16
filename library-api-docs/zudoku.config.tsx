@@ -12,20 +12,17 @@ const config: ZudokuConfig = {
       items: [
         {
           type: "doc",
-          file: "installation.mdx",
-          path: "/installation",
+          file: "installation",
           label: "Installation",
         },
         {
           type: "doc",
-          file: "authorization.mdx",
-          path: "/authorization",
+          file: "authorization",
           label: "Authorization",
         },
         {
           type: "doc",
-          file: "about.mdx",
-          path: "/about",
+          file: "about",
           label: "About",
         },
       ],
